@@ -1,4 +1,5 @@
-# Local-only inputs (original APK, game data, signing keystore)
+# Secrets and local-only inputs (original APK, game data, signing keystore)
+/.env
 /local/
 /keystore/
 
@@ -19,3 +20,7 @@
 *.lnk
 *.part
 build_log.txt
+
+# Python cache
+__pycache__/
+*.pyc

@@ -69,10 +69,10 @@ public class SetupActivity extends Activity {
 
     private static final String TAG = "KirafanSetup";
 
-    private static final String SITE_URL = "https://REDACTED/";
-    private static final String MIRROR_PREFIX = "REDACTED/";
-    private static final String ANDROID_KEY_PREFIX = MIRROR_PREFIX + "Android/";
-    private static final String CRI_KEY_PREFIX = MIRROR_PREFIX + "CRI/";
+    // SITE_URL, MIRROR_HOST and MIRROR_PREFIX come from OfflineConfig,
+    // which scripts/build.py generates from .env at build time.
+    private static final String ANDROID_KEY_PREFIX = OfflineConfig.MIRROR_PREFIX + "Android/";
+    private static final String CRI_KEY_PREFIX = OfflineConfig.MIRROR_PREFIX + "CRI/";
 
     private static final String UNITY_ACTIVITY = "com.google.firebase.MessagingUnityPlayerActivity";
 
@@ -80,7 +80,6 @@ public class SetupActivity extends Activity {
     private static final String ASSET_O_D = "offline/o.d";
     private static final String ASSET_MANIFEST = "offline/offline_assets.tsv";
 
-    private static final String MIRROR_HOST = "REDACTED";
     private static final int MIRROR_PORT = 443;
     private static final int DOWNLOAD_THREADS = 16;
     private static final int BUFFER_SIZE = 128 * 1024;
@@ -198,7 +197,7 @@ public class SetupActivity extends Activity {
         root.addView(detailView, lp3);
 
         TextView infoView = new TextView(this);
-        infoView.setText("ダウンロード元: " + SITE_URL + "\n"
+        infoView.setText("ダウンロード元: " + OfflineConfig.SITE_URL + "\n"
                 + "・全ファイルを端末内にそのまま保存します。\n"
                 + "・Wi-Fi接続での作業を推奨します。\n"
                 + "・ダウンロード中はアプリを閉じないでください。\n"
@@ -697,11 +696,11 @@ public class SetupActivity extends Activity {
             }
             close();
             Socket r = new Socket();
-            r.connect(new InetSocketAddress(MIRROR_HOST, MIRROR_PORT), 15000);
+            r.connect(new InetSocketAddress(OfflineConfig.MIRROR_HOST, MIRROR_PORT), 15000);
             r.setTcpNoDelay(true);
             r.setKeepAlive(true);
             SSLSocket s = (SSLSocket) ((SSLSocketFactory) SSLSocketFactory.getDefault())
-                    .createSocket(r, MIRROR_HOST, MIRROR_PORT, true);
+                    .createSocket(r, OfflineConfig.MIRROR_HOST, MIRROR_PORT, true);
             s.setSoTimeout(30000);
             s.startHandshake();
             raw = r;
@@ -714,7 +713,7 @@ public class SetupActivity extends Activity {
             ensureConnected();
             StringBuilder req = new StringBuilder(256);
             req.append("GET /").append(key).append(" HTTP/1.1\r\n");
-            req.append("Host: ").append(MIRROR_HOST).append("\r\n");
+            req.append("Host: ").append(OfflineConfig.MIRROR_HOST).append("\r\n");
             req.append("User-Agent: KiraFanOfflineSetup/1.0\r\n");
             req.append("Accept-Encoding: identity\r\n");
             req.append("Connection: keep-alive\r\n");

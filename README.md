@@ -5,6 +5,8 @@
 ## 構成
 
 ```
+.env                              ダウンロード元の設定（秘密情報・git 対象外）
+.env.example                      .env のひな形
 app/src/.../SetupActivity.java   初回起動時のセットアップ画面（Java）
 scripts/build.py                  APK のビルドスクリプト
 scripts/fetch_asset_manifest.py   S3 アセット一覧の取得スクリプト
@@ -32,9 +34,19 @@ tools/apktool.jar                  自動ダウンロード（git 対象外）
 
 必要なもの: JDK（java / javac / keytool）、Android SDK（build-tools、platform）、Python 3。
 
+先に `.env.example` をコピーして `.env` を作り、値を入れてください。
+
+```
+SITE_URL=https://.../
+MIRROR_HOST=...
+MIRROR_PREFIX=.../
+```
+
 ```sh
 python scripts/build.py
 ```
+
+ダウンロード元の値は `.env` から読み込み、ビルド時に `OfflineConfig.java` を生成して APK に埋め込みます。
 
 出力: `dist/kirafan-offline-3.7.0.apk`
 
@@ -47,4 +59,4 @@ python scripts/build.py
 ## 注意
 
 - `local/keystore/offline.p12` は更新に必要です。別の PC へ移すときも一緒に持って行ってください。パスワードは `scripts/build.py` の `KS_PASS` にあります。
-- `local/` 配下（元 APK、`key.d`、`o.d`、署名鍵）は公開しないでください。
+- `local/` 配下（元 APK、`key.d`、`o.d`、署名鍵）と `.env` は公開しないでください。

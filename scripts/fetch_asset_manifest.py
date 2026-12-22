@@ -19,8 +19,6 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-BASE_URL = "https://REDACTED/"
-PREFIX = "REDACTED/"
 NS = "{http://s3.amazonaws.com/doc/2006-03-01/}"
 # Python's default User-Agent is rejected by the mirror with 403.
 HEADERS = {"User-Agent": "curl/8.0"}
@@ -29,14 +27,35 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_PATH = os.path.join(ROOT, "assets", "offline_assets.tsv")
 
 
-def list_prefix(prefix):
+def load_dotenv(path):
+    """Read KEY=VALUE lines from .env. Existing environment values win."""
+    if os.path.isfile(path):
+        with open(path, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                key = key.strip()
+                value = value.strip().strip('"').strip("'")
+                os.environ.setdefault(key, value)
+
+
+def require_env(name):
+    value = os.environ.get(name)
+    if not value:
+        raise SystemExit("missing %s (set it in .env; see .env.example)" % name)
+    return value
+
+
+def list_prefix(base_url, prefix):
     """Yield (key, size, etag) for every object under prefix."""
     token = None
     while True:
         query = "?list-type=2&prefix=" + urllib.parse.quote(prefix) + "&max-keys=1000"
         if token:
             query += "&continuation-token=" + urllib.parse.quote(token)
-        req = urllib.request.Request(BASE_URL + query, headers=HEADERS)
+        req = urllib.request.Request(base_url + query, headers=HEADERS)
         with urllib.request.urlopen(req, timeout=60) as resp:
             root = ET.fromstring(resp.read())
         for item in root.findall(NS + "Contents"):
@@ -57,11 +76,15 @@ def main():
     if "--details" in sys.argv:
         details_path = sys.argv[sys.argv.index("--details") + 1]
 
+    load_dotenv(os.path.join(ROOT, ".env"))
+    base_url = require_env("SITE_URL")
+    prefix = require_env("MIRROR_PREFIX")
+
     entries = []
     for sub in ("Android/", "CRI/"):
-        sys.stderr.write("Listing %s%s ...\n" % (PREFIX, sub))
+        sys.stderr.write("Listing %s%s ...\n" % (prefix, sub))
         count = 0
-        for key, size, etag in list_prefix(PREFIX + sub):
+        for key, size, etag in list_prefix(base_url, prefix + sub):
             entries.append((key, size, etag))
             count += 1
             if count % 5000 == 0:
