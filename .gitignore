@@ -1,0 +1,18 @@
+# Build outputs
+/build/
+/dist/
+*.apk
+
+# Game data and secrets
+/key.d
+/o.d
+/keystore/
+
+# Auto-downloaded tools and generated files
+/tools/*.jar
+/assets/offline_assets.tsv
+
+# Local files
+*.lnk
+*.part
+build_log.txt
