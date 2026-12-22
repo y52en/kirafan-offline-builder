@@ -1,12 +1,15 @@
+# Local-only inputs (original APK, game data, signing keystore)
+/local/
+/keystore/
+
+# Game data placed in the project root by mistake
+/key.d
+/o.d
+
 # Build outputs
 /build/
 /dist/
 *.apk
-
-# Game data and secrets
-/key.d
-/o.d
-/keystore/
 
 # Auto-downloaded tools and generated files
 /tools/*.jar

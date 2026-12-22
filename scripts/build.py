@@ -2,7 +2,7 @@
 """Build the KiraFan offline APK.
 
 Steps:
-  1. Decode the original 3.7.0 APK with apktool.
+  1. Decode the original 3.7.0 APK (local/original.apk) with apktool.
   2. Rename the package to com.sparkle.kirarafantasia.offline and add a
      launcher SetupActivity (the Unity activity loses its launcher filter).
   3. Embed key.d, o.d and the S3 asset manifest into assets/offline/.
@@ -23,10 +23,12 @@ import urllib.request
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ORIG_APK_NAME = "きららファンタジア_3.7.0_Apkpure.apk"
-ORIG_APK = os.path.join(ROOT, ORIG_APK_NAME)
-KEY_D = os.path.join(ROOT, "key.d")
-O_D = os.path.join(ROOT, "o.d")
+# Local-only inputs live under local/ (ignored by git).
+LOCAL_DIR = os.path.join(ROOT, "local")
+ORIG_APK_NAME = "original.apk"
+ORIG_APK = os.path.join(LOCAL_DIR, ORIG_APK_NAME)
+KEY_D = os.path.join(LOCAL_DIR, "key.d")
+O_D = os.path.join(LOCAL_DIR, "o.d")
 SRC_DIR = os.path.join(ROOT, "app", "src")
 MANIFEST_TSV = os.path.join(ROOT, "assets", "offline_assets.tsv")
 
@@ -38,7 +40,7 @@ APKTOOL_URL = (
 TOOLS_DIR = os.path.join(ROOT, "tools")
 APKTOOL_JAR = os.path.join(TOOLS_DIR, "apktool.jar")
 
-KEYSTORE = os.path.join(ROOT, "keystore", "offline.p12")
+KEYSTORE = os.path.join(LOCAL_DIR, "keystore", "offline.p12")
 KS_PASS = "kirafan-offline"
 KS_ALIAS = "kirafan-offline"
 
